@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sesc App - Menu</title>
+    
+    <!-- Ícones FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Fonte Google Fonts (Roboto) -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           Reset e Variáveis CSS
+           ========================================= */
+        :root {
+            /* Amarelo intenso */
+            --header-bg: #FFC107;
+            
+            /* Fundo branco puro conforme solicitado */
+            --bg-color: #FFFFFF;
+            
+            --text-dark: #2B2B2B;
+            --text-gray: #9E9E9E;
+            --icon-color: #2B2B2B;
+            --separator-color: #CFCFCF;
+            
+            --spacing-top: 24px;
+            --spacing-bottom: 24px;
+            --spacing-side: 24px;
+            --gap-row: 28px;
+            --gap-col: 32px;
+            
+            --header-height: 72px;
+            --drawer-height: 75vh; /* Mais de 50% da altura */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Roboto', 'Sans-serif', sans-serif;
+            background-color: #e0e0e0; /* Fundo desktop apenas para contexto */
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden; /* Evita scroll no body enquanto o drawer abre */
+        }
+
+        /* =========================================
+           Container do App
+           ========================================= */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--bg-color);
+            height: 100vh;
+            overflow-y: auto; /* Scroll interno */
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* =========================================
+           Cabeçalho Principal (Header Amarelo)
+           ========================================= */
+        .header {
+            background-color: var(--header-bg);
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            position: sticky;
+            top: 0;
+            z-index: 20; /* Fica acima do conteúdo, mas abaixo do drawer */
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header-left-group {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-icon-menu {
+            color: var(--text-dark);
+            font-size: 22px;
+            cursor: pointer;
+            padding: 8px; /* Área de toque maior */
+            margin-left: -8px;
+        }
+
+        .header-text {
+            font-size: 18px;
+            font-weight: 400;
+            color: var(--text-dark);
+            white-space: nowrap;
+        }
+
+        .header-icon-right {
+            color: var(--text-dark);
+            font-size: 22px;
+            cursor: pointer;
+            padding: 8px;
+            margin-right: -8px;
+        }
+
+        /* =========================================
+           Conteúdo Principal (Grid de Botões)
+           ========================================= */
+        .content {
+            flex: 1;
+            padding: var(--spacing-top) var(--spacing-side) var(--spacing-bottom);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            row-gap: var(--gap-row);
+            column-gap: var(--gap-col);
+        }
+
+        /* Botões Brancos sobre fundo Branco = Relevo sutil pela sombra */
+        .menu-item {
+            background-color: #FFFFFF;
+            border: 1px solid rgba(0, 0, 0, 0.06); /* Borda ainda mais sutil */
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03); /* Sombra leve e delicada */
+            
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+            padding: 24px 10px;
+            transition: all 0.2s ease;
+            text-align: center;
+            height: 100%;
+            min-height: 130px;
+        }
+
+        .menu-item:active {
+            transform: scale(0.97);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+            background-color: #FAFAFA;
+        }
+
+        .icon-wrapper {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-icon {
+            font-size: 36px;
+            color: var(--icon-color);
+        }
+
+        .menu-label {
+            font-family: 'Roboto', sans-serif;
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--text-dark);
+            line-height: 1.3;
+            word-wrap: break-word;
+        }
+        
+        .menu-label.small-text {
+            font-size: 13px;
+        }
+
+        /* =========================================
+           Painel Deslizante (Bottom Sheet / Drawer)
+           ========================================= */
+        .drawer-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5); /* Fundo escuro levemente opaco para destacar o drawer */
+            z-index: 90;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        .drawer-backdrop.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .bottom-sheet {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            max-width: 480px; /* Limitado à largura do app no desktop */
+            height: var(--drawer-height);
+            background-color: #FFFFFF; /* Fundo branco idêntico aos botões */
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            z-index: 100;
+            
+            /* Estado inicial escondido (para baixo) */
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); /* Animação suave */
+            
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bottom-sheet.active {
+            transform: translateY(0);
+        }
+
+        /* Barra de arraste visual (opcional, padrão em bottom sheets) */
+        .drag-handle {
+            width: 40px;
+            height: 4px;
+            background-color: #E0E0E0;
+            border-radius: 2px;
+            margin: 12px auto;
+        }
+
+        /* Header do Painel */
+        .drawer-header {
+            padding: 0 24px 16px 24px;
+            text-align: center;
+            border-bottom: 1px solid transparent; /* Reserva de espaço se necessário */
+        }
+
+        .drawer-title {
+            font-size: 18px;
+            font-weight: 700; /* Bold */
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .drawer-subtitle {
+            font-size: 12px;
+            font-weight: 400; /* Regular */
+            color: var(--text-gray);
+        }
+
+        /* Lista de Navegação do Painel */
+        .drawer-nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            height: 56dp; /* Altura padrão de toque */
+            min-height: 56px;
+            padding: 0 24px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .nav-item:active {
+            background-color: #F5F5F5;
+        }
+
+        /* Ícones Monocromáticos */
+        .nav-icon {
+            width: 24px; /* Tamanho fixo para alinhamento */
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px; /* Espaçamento ícone -> texto */
+            color: var(--text-dark);
+            font-size: 20px; /* Tamanho visual do ícone */
+        }
+        
+        /* Forçar estilo outline (linha fina) onde possível via FA */
+        .nav-icon i {
+            font-weight: 400; 
+        }
+
+        .nav-text {
+            font-size: 15sp; /* ~15px */
+            color: var(--text-dark);
+            font-weight: 400;
+            flex: 1;
+        }
+
+        /* Separadores */
+        .separator {
+            height: 1px;
+            background-color: var(--separator-color);
+            /* Margem lateral alinhada ao texto (Icon width 24 + Margin 16 = 40px) */
+            margin: 0 0 0 40px; 
+        }
+
+        .separator-final {
+            margin-top: auto; /* Empurra para o final */
+            height: 1px;
+            background-color: #000000;
+            width: 100%;
+        }
+        
+        /* Versão info abaixo do separador final */
+        .version-info {
+            padding: 12px 24px;
+            text-align: center;
+            font-size: 10px;
+            color: var(--text-gray);
+            background-color: #FAFAFA;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Cabeçalho -->
+        <header class="header">
+            <div class="header-left-group">
+                <!-- Ícone Menu (Trigger) -->
+                <div class="header-icon-menu" onclick="toggleDrawer()">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+                <div class="header-text">Olá, JOAO</div>
+            </div>
+            
+            <div class="header-icon-right">
+                <i class="fa-regular fa-bell"></i>
+            </div>
+        </header>
+
+        <!-- Conteúdo Grid -->
+        <main class="content">
+            <div class="menu-grid">
+
+                <!-- Item 1: Credencial -->
+                <button class="menu-item" id="credencial">
+                    <div class="icon-wrapper">
+                        <i class="fa-regular fa-id-card menu-icon"></i>
+                    </div>
+                    <span class="menu-label">Credencial</span>
+                </button>
+
+                <!-- Item 2: Meus pedidos -->
+                <button class="menu-item" id="meus_pedidos">
+                    <div class="icon-wrapper">
+                        <i class="fa-regular fa-file-lines menu-icon"></i>
+                    </div>
+                    <span class="menu-label">Meus pedidos</span>
+                </button>
+
+                <!-- Item 3: Agendamentos -->
+                <button class="menu-item" id="agendamentos">
+                    <div class="icon-wrapper">
+                        <i class="fa-regular fa-clock menu-icon"></i>
+                    </div>
+                    <span class="menu-label">Agendamentos</span>
+                </button>
+
+                <!-- Item 4: Cursos e oficinas -->
+                <button class="menu-item" id="cursos_oficinas">
+                    <div class="icon-wrapper">
+                        <i class="fa-solid fa-book-open menu-icon"></i>
+                    </div>
+                    <span class="menu-label">Cursos e oficinas</span>
+                </button>
+
+                <!-- Item 5: Exame dermatológico -->
+                <button class="menu-item" id="exame_dermatologico">
+                    <div class="icon-wrapper">
+                        <i class="fa-solid fa-user-doctor menu-icon"></i>
+                    </div>
+                    <span class="menu-label">Exame dermatológico</span>
+                </button>
+
+                <!-- Item 6: Piscinas -->
+                <button class="menu-item" id="piscinas">
+                    <div class="icon-wrapper">
+                        <i class="fa-solid fa-person-swimming menu-icon"></i>
+                    </div>
+                    <span class="menu-label">Piscinas</span>
+                </button>
+
+                <!-- Item 7: Ingressos -->
+                <button class="menu-item" id="ingressos">
+                    <div class="icon-wrapper">
+                        <i class="fa-regular fa-ticket menu-icon"></i>
+                    </div>
+                    <span class="menu-label">Ingressos</span>
+                </button>
+
+                <!-- Item 8: Passe o Dia no Sesc Bertioga -->
+                <button class="menu-item" id="passe_sesc_bertioga">
+                    <div class="icon-wrapper">
+                        <i class="fa-solid fa-life-ring menu-icon"></i>
+                    </div>
+                    <span class="menu-label small-text">Passe o Dia no Sesc Bertioga</span>
+                </button>
+
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Fundo Escuro (Overlay) -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer()"></div>
+
+    <!-- Painel Deslizante (Bottom Sheet) -->
+    <div class="bottom-sheet" id="bottomSheet">
+        
+        <div class="drag-handle"></div>
+        
+        <div class="drawer-header">
+            <div class="drawer-title">Sesc São Paulo</div>
+            <div class="drawer-subtitle">Última atualização 06/02/2026, 16:58</div>
+        </div>
+
+        <ul class="drawer-nav-list">
+            <!-- Página inicial -->
+            <li class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-regular fa-house"></i>
+                </div>
+                <div class="nav-text">Página inicial</div>
+            </li>
+
+            <!-- Credencial Sesc SP -->
+            <li class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-regular fa-id-card"></i>
+                </div>
+                <div class="nav-text">Credencial Sesc SP</div>
+            </li>
+
+            <!-- Meus pedidos -->
+            <li class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-regular fa-file-lines"></i>
+                </div>
+                <div class="nav-text">Meus pedidos</div>
+            </li>
+            
+            <!-- Separador Intermediário -->
+            <div class="separator"></div>
+
+            <!-- Exame dermatológico -->
+            <li class="nav-item">
+                <div class="nav-icon">
+                    <!-- Usando fa-user-injured como aproximação de outline para médico/exame -->
+                    <i class="fa-regular fa-user-injured"></i>
+                </div>
+                <div class="nav-text">Exame dermatológico</div>
+            </li>
+
+            <!-- Piscinas -->
+            <li class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-regular fa-person-swimming"></i>
+                </div>
+                <div class="nav-text">Piscinas</div>
+            </li>
+
+            <!-- Separador Final -->
+            <div class="separator-final"></div>
+        </ul>
+
+        <div class="version-info">
+            Versão 2.4.0
+        </div>
+
+    </div>
+
+    <!-- Script para controle do Drawer -->
+    <script>
+        function toggleDrawer() {
+            const drawer = document.getElementById('bottomSheet');
+            const backdrop = document.getElementById('drawerBackdrop');
+            
+            // Alterna a classe 'active'
+            drawer.classList.toggle('active');
+            backdrop.classList.toggle('active');
+        }
+
+        // Previne scroll na tela principal quando o drawer está aberto
+        const drawer = document.getElementById('bottomSheet');
+        const appContainer = document.querySelector('.app-container');
+        
+        // Observador para travar scroll do body
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                if (mutation.attributeName === "class") {
+                    if (drawer.classList.contains('active')) {
+                        document.body.style.overflow = 'hidden';
+                        appContainer.style.overflow = 'hidden';
+                    } else {
+                        document.body.style.overflow = '';
+                        appContainer.style.overflow = 'auto';
+                    }
+                }
+            });
+        });
+        
+        observer.observe(drawer, { attributes: true });
+    </script>
+</body>
+</html>
